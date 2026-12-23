@@ -1,4 +1,5 @@
 patch:
+  show_notifications_when: never
   app_options: {}
   "style/color_scheme": cadence_light
   "style/color_scheme_dark": cadence_dark

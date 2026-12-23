@@ -4,7 +4,7 @@ local lexicon
 local common = {}
 for word in ("programming development application computer language artificial intelligence "
     .."function configuration documentation environment repository algorithm assistant "
-    .."hello world example thanks please because information system software project "
+    .."hello world example thanks please because information system software project practice practical "
     .."database command keyboard terminal available research learning structure "
     .."network optimization science engineering university mathematics analysis"):gmatch("%a+") do
   common[word] = true
@@ -42,8 +42,10 @@ end
 
 function M.words.func(input,seg,env)
   if not seg:has_tag("cadence_en") then return end
-  yield(Candidate("literal",0,#input,input,""))
-  if #input < 2 then return end
+  local active = env.engine.context.composition:back()
+  active.prompt = ""
+  local literal = Candidate("literal",0,#input,input,"")
+  if #input < 2 then yield(literal); return end
   lexicon = lexicon or load()
   local prefix = input:lower()
   local lo, hi = 1, #lexicon + 1
@@ -68,6 +70,11 @@ function M.words.func(input,seg,env)
       end
     end
   end
+  -- Preview only the suffix. The literal candidate still commits raw input.
+  if best[1] and #best[1].word > #input then
+    active.prompt = best[1].word:sub(#input+1)
+  end
+  yield(literal)
   for _,x in ipairs(best) do yield(Candidate("english",0,#input,x.word,"")) end
 end
 

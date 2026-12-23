@@ -73,6 +73,16 @@ int main(int argc,char**argv){
   api->process_key(s,0xffe1,1);
   api->process_key(s,0xffe1,1<<30);
   failures+=!api->get_option(s,"ascii_mode");
+  failures+=check("pra","practice",2);
+  RIME_STRUCT(RimeContext,preview);
+  if(api->get_context(s,&preview)) {
+    printf("preview %s cursor %d\n",preview.composition.preedit,preview.composition.cursor_pos);
+    failures+=preview.composition.cursor_pos!=3;
+    failures+=!preview.composition.preedit || strcmp(preview.composition.preedit,"practice")!=0;
+    api->free_context(&preview);
+  } else failures++;
+  api->process_key(s,32,0);
+  failures+=committed("pra ");
   failures+=check("gith","GitHub",2);
   failures+=check("progra","programming",5);
   failures+=check("deeps","DeepSeek",2);
