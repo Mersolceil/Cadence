@@ -1,5 +1,7 @@
 # Cadence
 
+[下载 v1.2.1 源码安装包](https://github.com/Mersolceil/Cadence/releases/download/v1.2.1/Cadence-1.2.1.zip) · [版本说明](https://github.com/Mersolceil/Cadence/releases/tag/v1.2.1)
+
 macOS 简体全拼方案，适合日常写作、编程和技术笔记。全拼、纠错、个人调频和短语联想在本机运行。遇到难拆的拼音，可以手动向 DeepSeek 查询，保留本地首选词。
 
 | 输入 | 操作 | 结果 |
@@ -17,11 +19,17 @@ macOS 简体全拼方案，适合日常写作、编程和技术笔记。全拼�
 2. 在菜单栏选择「鼠须管」简体。若未出现，从系统设置 → 键盘 → 文本输入 → 编辑 → ＋ → 简体中文添加鼠须管。首次安装后若部分应用只输出字母，可重新打开应用，必要时保存工作后注销再登录。
 3. 用文本编辑试打表中词语。方案名为 Cadence，系统输入源沿用 Squirrel 的名称。已有鼠须管、Rime 数据目录或同名助手时，安装器会停止以保护原有数据。
 
+### 从旧版升级
+
+先备份 `~/Library/Rime` 和 `~/Applications/Cadence.app`。退出助手，将旧助手移到备份目录，在新版源码目录运行 `bash build-app.sh`。将 `profile/` 内的配置和 Lua 文件按相对路径合并到 `~/Library/Rime/`，保留自行修改的设置，然后从鼠须管菜单选择「重新部署」。不要替换整个 Rime 目录，个人词条和学习数据都在里面。
+
 ## 输入与外观
 
 打开 `~/Applications/Cadence.app`，在「输入与外观」点选候选词预览选中效果。默认选择「macOS 拼音」，使用 16 点字号和紧凑横排布局。浅色主题参考 [Apple 候选字窗口](https://support.apple.com/zh-hans/guide/chinese-input-method/cim12992/104/mac/26) 示例取色。深色主题使用中性灰底，两种模式均使用亮蓝色选中背景和白字。也可预览六种自选配色、三档字号和序号显隐。点「应用更改」写入对应的 Cadence 配置并请求鼠须管重新部署。实际候选栏随内容收缩，跟随系统深浅色。
 
 ## 键盘与个人词库
+
+在「个人词库」把「个人知识库」保存为 `grzsk`，下次只打 `grz` 就能看到补全建议。输入至少三个字母，且前缀只匹配一个自定义词条时才提示。补全保留本地首选，不调用模型。
 
 - 空格提交首选，数字 1–5 选词。回车提交原始编码。左 Shift 切换中英文，可在「输入与外观」关闭。右 Shift 保持普通功能。Cadence 不接管 Control + J、Control + K、Tab、Shift + Tab，也不再用 F4 或 Control + 反引号调出方案菜单。
 - 从 Finder 打开 `~/Applications/Cadence.app`，在「个人词库」填入简码和词条即可保存。如未生效，请在鼠须管菜单点「重新部署」。命令行入口为 `Cadence.command`。
