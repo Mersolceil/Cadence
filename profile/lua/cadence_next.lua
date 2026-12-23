@@ -10,6 +10,24 @@ local pairs_by_term = {
 }
 local M = {}
 function M.init(env)
+  -- Only index explicitly saved phrases. Ambiguous prefixes never displace a candidate.
+  env.prefix = {}
+  local file = io.open(rime_api.get_user_data_dir().."/custom_phrase.txt","r")
+  if file then
+    for line in file:lines() do
+      local term, code = line:match("^([^#%s][^%s]*)%s+([a-z]+)%s")
+      if code and #code <= 64 then
+        for i = 3, #code - 1 do
+          local prefix = code:sub(1,i)
+          local old = env.prefix[prefix]
+          if old == nil then env.prefix[prefix] = term
+          elseif old ~= term then env.prefix[prefix] = false end
+        end
+        env.prefix[code] = false
+      end
+    end
+    file:close()
+  end
   env.conn = env.engine.context.commit_notifier:connect(function(ctx)
     env.next_word = pairs_by_term[ctx:get_commit_text()]
     env.expiry = os.time() + 15
@@ -34,6 +52,10 @@ function M.func(input, env)
       yield(cand)
       if #result > 0 and cand.text ~= result then
         yield(Candidate("cadence_ai",0,#code,result," ✦"))
+      end
+      local personal = env.prefix[code]
+      if personal and personal ~= cand.text and personal ~= result and cand.start == 0 then
+        yield(Candidate("cadence_personal",0,#code,personal,""))
       end
       if word and #code >= 2 and cand.text ~= word[2] then
         yield(Candidate("cadence",0,#code,word[2]," "))
