@@ -1,0 +1,14 @@
+patch:
+  "schema/name": 清拼
+  "translator/enable_user_dict": true
+  "translator/enable_sentence": true
+  "switches/@3/reset": 0
+  "engine/filters/@before 0": lua_filter@*qing_next
+  "engine/translators/+": [table_translator@qing_terms]
+  qing_terms:
+    dictionary: ""
+    user_dict: qing_terms
+    db_class: stabledb
+    enable_completion: false
+    enable_sentence: false
+    initial_quality: 80

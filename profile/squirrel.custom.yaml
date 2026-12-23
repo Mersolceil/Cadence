@@ -1,0 +1,13 @@
+patch:
+  app_options: {}
+  "style/color_scheme": native
+  "style/color_scheme_dark": native
+  "style/candidate_list_layout": linear
+  "style/hilited_corner_radius": 5
+  "style/corner_radius": 9
+  "style/border_height": 2
+  "style/border_width": 3
+  "style/font_face": "PingFangSC-Regular"
+  "style/font_point": 16
+  "style/label_font_point": 12
+  "style/candidate_format": "[label] [candidate] [comment]"
