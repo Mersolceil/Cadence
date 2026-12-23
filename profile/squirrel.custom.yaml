@@ -1,22 +1,26 @@
 patch:
   app_options: {}
-  "style/color_scheme": cadence_light
-  "style/color_scheme_dark": cadence_dark
+  "style/color_scheme": native
+  "style/color_scheme_dark": native
   "style/candidate_list_layout": linear
   "style/inline_preedit": true
+  "style/inline_candidate": false
+  "style/memorize_size": false
+  "style/shadow_size": 0
   "style/translucency": true
   "style/mutual_exclusive": true
-  "style/hilited_corner_radius": 7
-  "style/corner_radius": 11
-  "style/border_height": 3
-  "style/border_width": 4
-  "style/line_spacing": 4
+  # Squirrel adds corner_radius to the insets. Keep 5 pt vertically.
+  "style/hilited_corner_radius": 11
+  "style/corner_radius": 12
+  "style/border_height": -7
+  "style/border_width": -2
+  "style/line_spacing": 0
   "style/font_face": ""
-  "style/font_point": 16
+  "style/font_point": 15
   "style/label_font_face": ""
   "style/label_font_point": 11
   "style/comment_font_point": 11
-  "style/candidate_format": "[label]  [candidate][comment]"
+  "style/candidate_format": "[label] [candidate][comment]"
   "preset_color_schemes/cadence_light":
     name: Cadence Light
     color_space: srgb

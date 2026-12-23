@@ -23,8 +23,8 @@ cat > "$pkg/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Cadence</string>
 <key>CFBundleExecutable</key><string>Cadence</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.1</string>
-<key>CFBundleVersion</key><string>11</string>
+<key>CFBundleShortVersionString</key><string>1.2</string>
+<key>CFBundleVersion</key><string>12</string>
 </dict></plist>
 PLIST
 codesign --force --sign - "$pkg"

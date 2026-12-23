@@ -26,13 +26,6 @@ enum Vault {
 @main enum Entry { static func main() { Worker.start(); Cadence.main() } }
 enum Page: String, CaseIterable {
     case appearance = "输入与外观", words = "个人词库", cloud = "DeepSeek"
-    var icon: String {
-        switch self {
-        case .appearance: return "textformat.size"
-        case .words: return "character.book.closed"
-        case .cloud: return "sparkles"
-        }
-    }
 }
 
 struct Editor: View {
@@ -98,78 +91,37 @@ struct Editor: View {
             } catch { DispatchQueue.main.async {busy = false; status = "无法启动加词工具。"} }
         }
     }
-    var sidebar: some View {
-        VStack(alignment:.leading,spacing:4) {
-            HStack(spacing:10) {
-                Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:39,height:39)
-                Text("Cadence").font(.system(size:17,weight:.semibold))
-            }.padding(.leading,4).padding(.bottom,20)
-            ForEach(Page.allCases,id:\.self) { item in
-                Button {
-                    page = item
-                    status = ""
-                    message = ""
-                    if page == .words {loadWords()}
-                    if page == .cloud {loadKey()}
-                } label: {
-                    HStack(spacing:9) {
-                        Image(systemName:item.icon).font(.system(size:15,weight:.medium))
-                            .foregroundStyle(page == item ? Color.primary : Color.accentColor)
-                            .frame(width:22)
-                        Text(item.rawValue).font(.system(size:14,weight:page == item ? .medium : .regular))
-                    }.padding(.horizontal,10).frame(maxWidth:.infinity,minHeight:36,alignment:.leading)
-                        .background(page == item ? Color.primary.opacity(0.09) : .clear,in:.rect(cornerRadius:10))
-                        .contentShape(Rectangle())
-                }.buttonStyle(.plain)
-            }
-            Spacer()
-            Button {
-                NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!)
-            } label: {
-                Label("系统键盘设置",systemImage:"keyboard").font(.callout)
-            }.buttonStyle(.plain).foregroundStyle(.secondary).padding(10)
-        }.padding(.horizontal,12).padding(.top,42).padding(.bottom,13).frame(width:184)
-            .background(.regularMaterial)
-    }
-
     var appearance: some View {
-        VStack(alignment:.leading,spacing:18) {
-            CandidatePreview(style:style)
+        VStack(spacing:12) {
+            CandidatePreview(style:style).padding(.vertical,10)
             VStack(spacing:0) {
-                row("强调色") {
-                    HStack(spacing:11) {
-                        ForEach(Appearance.pigments.indices,id:\.self) { i in
-                            Button {
-                                style.hue = i
-                            } label: {
-                                Circle().fill(Color(rgb:Appearance.pigments[i])).frame(width:21,height:21)
-                                    .overlay {
-                                        if i == style.hue {
-                                            Image(systemName:"checkmark").font(.system(size:10,weight:.bold)).foregroundStyle(.white)
-                                        }
-                                    }
-                            }.buttonStyle(.plain).help(Appearance.names[i]).accessibilityLabel(Appearance.names[i])
+                row("配色") {
+                    Picker("配色", selection:$style.hue) {
+                        Text("跟随系统").tag(-1)
+                        Divider()
+                        ForEach(Appearance.names.indices,id:\.self) { i in
+                            Text(Appearance.names[i]).tag(i)
                         }
-                    }
+                    }.labelsHidden().frame(width:150)
                 }
                 Divider()
                 row("候选字大小") {
                     Picker("候选字大小",selection:$style.size) {
-                        Text("小").tag(14)
-                        Text("标准").tag(16)
-                        Text("大").tag(18)
+                        Text("小").tag(13)
+                        Text("标准").tag(15)
+                        Text("大").tag(17)
                     }.labelsHidden().pickerStyle(.segmented).frame(width:182)
                 }
                 Divider()
                 row("显示候选序号") {Toggle("显示候选序号",isOn:$style.labels).labelsHidden()}
                 Divider()
                 row("左 Shift 切换中英文") {Toggle("左 Shift 切换中英文",isOn:$style.shift).labelsHidden()}
-            }.surface()
+            }
         }
     }
 
     func row<Body:View>(_ label:String,@ViewBuilder control:()->Body) -> some View {
-        HStack {Text(label); Spacer(); control()}.frame(minHeight:47)
+        HStack {Text(label); Spacer(); control()}.frame(minHeight:40)
     }
 
     var dictionary: some View {
@@ -266,31 +218,39 @@ struct Editor: View {
     }
 
     var body: some View {
-        HStack(spacing:0) {
-            sidebar.disabled(busy)
-            Divider()
-            VStack(alignment:.leading,spacing:19) {
-                Text(page.rawValue).font(.system(size:22,weight:.semibold))
-                switch page {
-                case .appearance: appearance
-                case .words: dictionary.disabled(busy)
-                case .cloud: cloud
+        VStack(spacing:14) {
+            Picker("设置", selection:$page) {
+                ForEach(Page.allCases,id:\.self) { item in
+                    Text(item.rawValue).tag(item)
                 }
-                Spacer(minLength:0)
+            }.pickerStyle(.segmented).labelsHidden().fixedSize()
+                .disabled(busy)
+                .onChange(of:page) { _, selected in
+                    status = ""
+                    message = ""
+                    if selected == .words {loadWords()}
+                    if selected == .cloud {loadKey()}
+                }
+            switch page {
+            case .appearance: appearance
+            case .words: dictionary.disabled(busy).frame(height:310)
+            case .cloud: cloud
+            }
+            HStack {
+                Button("系统键盘设置…") {
+                    NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!)
+                }.buttonStyle(.link).font(.callout)
+                Spacer()
+                if style != saved { Button("撤销更改"){style = saved} }
+                else if !message.isEmpty {Text(message).foregroundStyle(.secondary).font(.callout)}
                 if page != .words || style != saved {
-                    HStack {
-                        if style != saved {Button("撤销更改"){style = saved}}
-                        else if !message.isEmpty {Text(message).foregroundStyle(.secondary).font(.callout)}
-                        Spacer()
-                        Button("应用更改"){
-                            do {try style.apply(); saved = style; message = "已请求重新部署"}
-                            catch {failure = true}
-                        }.buttonStyle(.borderedProminent).disabled(style == saved || busy)
-                    }
+                    Button("应用更改"){
+                        do {try style.apply(); saved = style; message = "已请求重新部署"}
+                        catch {failure = true}
+                    }.buttonStyle(.borderedProminent).disabled(style == saved || busy)
                 }
-            }.padding(.horizontal,28).padding(.top,38).padding(.bottom,23)
-                .frame(width:508).background(Color(nsColor:.windowBackgroundColor))
-        }.frame(width:693,height:560).ignoresSafeArea()
+            }
+        }.padding(.horizontal,22).padding(.top,8).padding(.bottom,18).frame(width:472)
             .toggleStyle(.switch)
             .onAppear {NSApp.activate(ignoringOtherApps:true)}
             .alert("无法应用设置",isPresented:$failure) {Button("好"){}}
@@ -309,6 +269,6 @@ class Delegate:NSObject,NSApplicationDelegate {
 struct Cadence:App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     var body:some Scene {
-        Window("Cadence",id:"editor"){Editor()}.windowStyle(.hiddenTitleBar).windowResizability(.contentSize)
+        Window("Cadence",id:"editor"){Editor()}.windowResizability(.contentSize)
     }
 }
