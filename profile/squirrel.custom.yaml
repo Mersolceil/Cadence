@@ -1,13 +1,41 @@
 patch:
   app_options: {}
-  "style/color_scheme": native
-  "style/color_scheme_dark": native
+  "style/color_scheme": cadence_light
+  "style/color_scheme_dark": cadence_dark
   "style/candidate_list_layout": linear
-  "style/hilited_corner_radius": 5
-  "style/corner_radius": 9
-  "style/border_height": 2
-  "style/border_width": 3
-  "style/font_face": "PingFangSC-Regular"
+  "style/inline_preedit": true
+  "style/translucency": true
+  "style/mutual_exclusive": true
+  "style/hilited_corner_radius": 7
+  "style/corner_radius": 11
+  "style/border_height": 3
+  "style/border_width": 4
+  "style/line_spacing": 4
+  "style/font_face": ""
   "style/font_point": 16
-  "style/label_font_point": 12
-  "style/candidate_format": "[label] [candidate] [comment]"
+  "style/label_font_face": ""
+  "style/label_font_point": 11
+  "style/comment_font_point": 11
+  "style/candidate_format": "[label]  [candidate][comment]"
+  "preset_color_schemes/cadence_light":
+    name: Cadence Light
+    color_space: srgb
+    back_color: 0xE6FFFDFC
+    candidate_text_color: 0x292622
+    label_color: 0x837C74
+    comment_text_color: 0x777068
+    hilited_candidate_back_color: 0xDD6F16
+    hilited_candidate_text_color: 0xFFFFFF
+    hilited_candidate_label_color: 0xFFFFFF
+    hilited_comment_text_color: 0xFFFFFF
+  "preset_color_schemes/cadence_dark":
+    name: Cadence Dark
+    color_space: srgb
+    back_color: 0xE834302D
+    candidate_text_color: 0xFBFAF9
+    label_color: 0xBEB5AE
+    comment_text_color: 0xC9C2BC
+    hilited_candidate_back_color: 0xDD6F16
+    hilited_candidate_text_color: 0xFFFFFF
+    hilited_candidate_label_color: 0xFFFFFF
+    hilited_comment_text_color: 0xFFFFFF

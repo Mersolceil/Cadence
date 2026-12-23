@@ -1,4 +1,5 @@
 patch:
+  "cadence/inline": false
   "schema/name": Cadence
   "translator/enable_user_dict": true
   "translator/enable_sentence": true

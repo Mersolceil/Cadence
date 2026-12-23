@@ -33,10 +33,10 @@ function M.func(input, env)
       if #status > 0 then cand.comment = " "..status end
       yield(cand)
       if #result > 0 and cand.text ~= result then
-        yield(Candidate("cadence_ai",0,#code,result," ✦ DeepSeek"))
+        yield(Candidate("cadence_ai",0,#code,result," ✦"))
       end
       if word and #code >= 2 and cand.text ~= word[2] then
-        yield(Candidate("cadence",0,#code,word[2]," 联想"))
+        yield(Candidate("cadence",0,#code,word[2]," "))
       end
     else
       yield(cand)

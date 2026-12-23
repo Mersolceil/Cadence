@@ -11,7 +11,7 @@ bash prepare.sh
 swiftc register.swift -o .work/register
 bash build-app.sh
 mkdir "$dest"
-rsync -a --exclude='Applications/' --exclude='.cadence-*' --exclude='*.userdb*' --exclude='installation.yaml' --exclude='user.yaml' --exclude='sync/' .work/config/ "$dest/"
+rsync -a --exclude='build/' --exclude='Applications/' --exclude='.cadence-*' --exclude='*.userdb*' --exclude='installation.yaml' --exclude='user.yaml' --exclude='sync/' .work/config/ "$dest/"
 chmod 700 "$dest"
 mkdir -p "$HOME/Library/Input Methods"
 ditto .work/pkg/Payload/Squirrel.app "$app"

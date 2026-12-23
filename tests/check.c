@@ -43,16 +43,14 @@ int main(int argc,char**argv){
   if (getenv("CADENCE_OFFLINE_TEST")) {
     api->clear_composition(s);
     api->simulate_key_sequence(s,"ceshi");
-    api->process_key(s,'j',4);
-    RIME_STRUCT(RimeContext,prompt);
-    api->get_context(s,&prompt);
-    const char *label = prompt.menu.num_candidates ? prompt.menu.candidates[0].comment : NULL;
-    failures += !label || !strstr(label,"DeepSeek");
-    printf("preview %s\n",label ?: "");
-    api->free_context(&prompt);
-    api->process_key(s,'k',4);
+    failures += api->process_key(s,'j',4) != 0;
+    failures += api->process_key(s,'k',4) != 0;
+    failures += api->process_key(s,0xff09,0) != 0;
+    failures += api->process_key(s,0xff09,1) != 0;
+    printf("host shortcuts: %s\n", failures ? "FAIL" : "OK");
+    failures += !api->process_key(s,';',4);
     usleep(300000);
-    api->process_key(s,0xff09,0);
+    failures += !api->process_key(s,';',4);
     RIME_STRUCT(RimeContext,c);
     api->get_context(s,&c);
     for (int i=0;i<c.menu.num_candidates;i++)

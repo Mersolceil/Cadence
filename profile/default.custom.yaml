@@ -2,5 +2,10 @@ patch:
   schema_list:
     - schema: rime_ice
   "ascii_composer/switch_key/Shift_L": commit_code
-  "ascii_composer/switch_key/Shift_R": inline_ascii
+  "ascii_composer/switch_key/Shift_R": noop
   "menu/page_size": 5
+  "switcher/hotkeys": []
+  "key_binder/bindings":
+    - {accept: minus, send: Page_Up, when: has_menu}
+    - {accept: equal, send: Page_Down, when: has_menu}
+    - {accept: KP_Enter, send: Return, when: composing}

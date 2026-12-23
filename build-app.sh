@@ -5,7 +5,7 @@ dst="${CADENCE_DEST:-$HOME/Applications/Cadence.app}"
 [[ ! -e "$dst" ]] || { echo "已存在 ${dst}，未覆盖"; exit 1; }
 pkg=.work/Cadence.app
 mkdir -p "$pkg/Contents/MacOS" "$pkg/Contents/Resources" "$(dirname "$dst")"
-swiftc -module-cache-path .work/modules -parse-as-library Cadence.swift Worker.swift -o "$pkg/Contents/MacOS/Cadence"
+swiftc -module-cache-path .work/modules -parse-as-library Cadence.swift Appearance.swift Worker.swift -o "$pkg/Contents/MacOS/Cadence"
 icons=.work/Cadence.iconset
 mkdir -p "$icons"
 swift -module-cache-path .work/modules Icon.swift .work/icon.png
@@ -23,8 +23,8 @@ cat > "$pkg/Contents/Info.plist" <<'PLIST'
 <key>CFBundleName</key><string>Cadence</string>
 <key>CFBundleExecutable</key><string>Cadence</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.0</string>
-<key>CFBundleVersion</key><string>10</string>
+<key>CFBundleShortVersionString</key><string>1.1</string>
+<key>CFBundleVersion</key><string>11</string>
 </dict></plist>
 PLIST
 codesign --force --sign - "$pkg"
