@@ -1,37 +1,54 @@
 # Cadence
 
-为 macOS 全拼用户定制的鼠须管方案，重点优化 AI 工具、代码和知识管理中的中英混输。系统输入源显示为「鼠须管」或 Squirrel，方案名为「Cadence」。本仓库使用 GPL-3.0，依赖按上游各自许可分发。
+macOS 简体全拼方案，适合日常写作、编程和技术笔记。全拼、纠错、个人调频和短语联想在本机运行。遇到难拆的拼音，可以手动向 DeepSeek 查询，保留本地首选词。
 
-## 开始使用
+| 输入 | 操作 | 结果 |
+| --- | --- | --- |
+| `githubcangku` | 空格 | GitHub仓库 |
+| `hzijie` | 空格 | 直接 |
+| `github` | 空格，再输入 `ca` | 第二候选「仓库」 |
+| `xiangliangshujuku` | 空格 | 向量数据库 |
 
-已安装的用户直接在菜单栏输入法列表选择「鼠须管 · 简体」。如果没有，打开系统设置 → 键盘 → 文本输入 → 编辑 → ＋，在简体中文中找「鼠须管」或 Squirrel。第一次没有出现时，可在保存工作后注销并重新登录。切回系统拼音随时可用。
+## 安装
 
-| 操作 | 效果 |
-| --- | --- |
-| 全拼后按空格或数字 1–5 | 选词，普通拼音按本地用户词典调频 |
-| 中文模式打英文后回车 | 直接提交原始编码 |
-| 单按左 Shift | 切换中英文，有未完成拼音时会提交原码 |
-| 组词中轻按右 Shift | 临时英文，提交后回中文 |
-| 输入 github 后按空格，再输入 ca | 第二位出现「仓库」 |
-| 打开 ~/Applications/Cadence.app 或双击 Cadence.command | 例如输入 mykb，再输入 我的知识库，保存本地简码 |
+在 Apple Silicon、macOS 26.4、Swift 6.3.2 上开发。需要 Apple Command Line Tools、网络和当前用户的可写应用目录。没有开发工具时可运行 `xcode-select --install`。无需本地大模型。
 
-## 输入和数据边界
+1. 从 [Releases](https://github.com/Mersolceil/Cadence/releases) 下载源码安装包并解压。检查脚本后，在该目录运行 `bash install.command`。安装器下载固定版本的鼠须管及雾凇，在本机编译 Cadence.app，首次部署词库需等待片刻。
+2. 在菜单栏选择「鼠须管」简体。若未出现，从系统设置 → 键盘 → 文本输入 → 编辑 → ＋ → 简体中文添加鼠须管。首次安装后若部分应用只输出字母，可重新打开应用，必要时保存工作后注销再登录。
+3. 用文本编辑试打表中词语。方案名为 Cadence，系统输入源沿用 Squirrel 的名称。已有鼠须管、Rime 数据目录或同名助手时，安装器会停止以保护原有数据。
 
-- 雾凇处理整句、常见错拼和英文。额外的 88 个固定词条在 profile/cadence_terms.txt，固定短语有较高优先级，可能挤掉同码汉字。个人词库独立于项目，存放于 ~/Library/Rime/custom_phrase.txt，自动学习在 rime_ice.userdb。请不要把整个运行目录提交到 GitHub。
-- lua/cadence_next.lua 使用 21 组预设关联。当前会话上屏词匹配时保留对应建议，15 秒内输入至少两个匹配字母才提示，输入不匹配即失效。没有读取其他应用正文，也没有跨文档语义预测。
-- 普通按键不调用模型。打开 Cadence.app，输入拼音和自己的 DeepSeek API Key。只在点击「发送拼音查询一次」时发送该编码和固定指令至 https://api.deepseek.com/chat/completions 。使用 deepseek-flash，关闭思考，最多 64 个字母，输出上限 48 tokens，客户端超时 12 秒，不重试。检查建议后手动保存。每次点击可能计费，金额取决于[官方价格](https://api-docs.deepseek.com/quick_start/pricing/)，超时也可能计费。
-- 可选择把密钥存入钥匙串，服务名为 app.cadence.pinyin.deepseek。CLI 通过 DEEPSEEK_API_KEY 或临时输入读取密钥，输入 SEND 后查询。两个入口共用每日 20 次限制，按本地日期计算，失败也占次数。~/Library/Application Support/Cadence/usage.json 只保存日期和次数。关闭窗口退出助手。没有本地大模型或后台推理服务。
-- 需要删词时编辑 custom_phrase.txt 后用鼠须管菜单重新部署。重置自动学习前切回系统拼音，退出鼠须管进程，备份并移走 rime_ice.userdb。卸载时从键盘列表移除鼠须管，退出进程后移走 ~/Library/Input Methods/Squirrel.app，保留 ~/Library/Rime 备份。卸载加词应用前可点「忘记密钥」，再移走 ~/Applications/Cadence.app。
+## 键盘与个人词库
 
-## 开发与安装
+- 空格提交首选，数字 1–5 选词。回车提交原始编码。左 Shift 切换中英文，右 Shift 在组词时临时输入英文。
+- 从 Finder 打开 `~/Applications/Cadence.app`，填入简码和词条即可保存。如未生效，请在鼠须管菜单点「重新部署」。命令行入口为 `Cadence.command`。
+- 88 个预设词条在 [cadence_terms.txt](profile/cadence_terms.txt)。21 组本地联想使用上屏词匹配，15 秒内输入匹配的前两个字母即可看到建议。选词调频由 Rime 用户词典处理。
+- 需要删词时编辑 `~/Library/Rime/custom_phrase.txt` 后重新部署。自动学习位于 `rime_ice.userdb`，移动或备份前先退出鼠须管。
 
-需要 macOS 和 Xcode Command Line Tools。用 bash build-app.sh 单独构建并安装加词应用。新机器首次安装输入法执行 ./install.command，下载固定版依赖并安装到当前用户。检测到已有 Rime 或鼠须管会停止。若注册后系统尚未启用，请按上文从键盘设置添加，无需重装。修改 profile 后只复制改动文件到 ~/Library/Rime 对应位置，再重新部署。不要覆盖个人词库。
+## 可选的 DeepSeek 查询
 
-本地开发时依次运行 bash prepare.sh 和 bash tests/run.sh。后者只在 .work/config 中构建和测试，不接触真实用户词典。用 PYTHONPATH=. /usr/bin/python3 tests/local.py 检查加词和模拟请求。首次构建需联网下载依赖和测试头文件。
+在 Cadence.app 中输入自己的密钥，选择「存入钥匙串」。也可只在当前窗口临时填写，用按钮查询一次。请勿将密钥提交到 Git。
 
-## 上游选择
+1. 在中文模式输入 2–64 个小写英文字母。按 **Control + J** 查看提示。
+2. 5 秒内按 **Control + K** 确认一次计费请求。输入内容变化后重新确认。日常按键不会自动触发请求。
+3. 稍后按 **Tab** 查看结果。若还在查询，可再按 Tab 刷新，不会重复请求。建议和首选不同才会额外显示，按 2 选取。没有自动改写或自动提交。
 
-- [Squirrel 1.1.2](https://github.com/rime/squirrel/tree/1.1.2) 使用原版签名应用。参考 sources/Main.swift 和 InputSource.swift，用当前用户路径注册输入源。
-- [librime](https://github.com/rime/librime/blob/master/src/rime/gear/script_translator.cc) 的 ScriptTranslator 处理整句和用户词频，测试直接载入鼠须管所带的引擎。
-- [雾凇拼音](https://github.com/iDvel/rime-ice/tree/a324536f15d62f0f46315c4ee93f58d01d294342) 使用独立 custom.yaml 补丁，保留上游码表和纠错规则，个人示例短语不导入。
-- [AIME](https://github.com/zoolapp/aime) 提供可选 AI 交互思路。也比较了 [万象](https://github.com/amzxyz/rime-wanxiang) 与 [Fcitx5 macOS](https://github.com/fcitx/fcitx5-macos)，首版只维护一套全拼框架。
+请求只包含当前拼音和固定指令，不读取光标周围文字、应用文档或剪贴板。请勿发送敏感内容。使用 [DeepSeek 官方接口](https://api-docs.deepseek.com/quick_start/pricing/)，模型 deepseek-flash，关闭思考，单次最多 48 个输出 tokens，客户端超时 12 秒，不重试。按本机自然日共用 20 次上限，失败也占用次数。供应商可能对超时请求计费，次数限制不保证具体金额。
+
+密钥保存在 macOS 钥匙串，服务名为 `app.cadence.pinyin.deepseek`。命令行入口支持 DEEPSEEK_API_KEY 或临时输入。计数文件位于 `~/Library/Application Support/Cadence/usage.json`，仅含日期和次数。快捷查询的回复暂存于用户 Rime 目录的隐藏文件，正常读取后清理，未读取的回复由助手约 20 秒后清理。助手按需启动，关闭窗口后退出。
+
+## 开发与验证
+
+- `bash prepare.sh` 下载并校验依赖。用 `bash build-app.sh` 可单独编译并安装助手。
+- `bash tests/run.sh` 使用隔离目录中的真实 librime 和替代助手验证拼音、纠错、混输、联想及快捷键候选。首次运行需要下载 C 头文件。
+- `PYTHONPATH=. /usr/bin/python3 tests/local.py` 使用模拟网络验证请求结构、次数限制和本地加词。上述测试不调用计费接口。
+- 已启用鼠须管简体且处于中文模式时执行 `bash tests/native.sh`。它打开自己的 AppKit 文本框，仅向该窗口的输入上下文发送测试键码，验证「GitHub仓库直接」上屏。这会像日常输入一样影响本机词频。
+- 卸载时先切回其他输入源，在键盘设置中删除鼠须管。可在助手中点「忘记密钥」，退出两个应用后移走 `~/Applications/Cadence.app`、`~/Library/Input Methods/Squirrel.app`。保留 `~/Library/Rime` 作为个人数据备份。
+
+## 来源与许可
+
+Cadence 的补丁、助手与安装脚本以 [GPL-3.0](LICENSE) 发布，开发使用了 OpenAI Codex。发行包包含本项目源码，不含第三方安装包、密钥和用户词典。
+
+- [Squirrel 1.1.2](https://github.com/rime/squirrel/releases/tag/1.1.2) · GPL-3.0。使用官方签名输入法，安装器核对下载哈希和应用签名。
+- [librime](https://github.com/rime/librime) · BSD-3-Clause。通过鼠须管提供中文转换和用户词典能力。
+- [雾凇拼音](https://github.com/iDvel/rime-ice/tree/a324536f15d62f0f46315c4ee93f58d01d294342) · GPL-3.0。以独立配置和 Lua 扩展定制，保留上游许可。
+- [AIME](https://github.com/zoolapp/aime) 提供可选 AI 与原生管理界面的设计参考。

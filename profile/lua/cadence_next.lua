@@ -27,7 +27,14 @@ function M.func(input, env)
   for cand in input:iter() do
     if first then
       first = false
+      local ctx = env.engine.context
+      local result = ctx:get_property("cadence_result") or ""
+      local status = ctx:get_property("cadence_status") or ""
+      if #status > 0 then cand.comment = " "..status end
       yield(cand)
+      if #result > 0 and cand.text ~= result then
+        yield(Candidate("cadence_ai",0,#code,result," ✦ DeepSeek"))
+      end
       if word and #code >= 2 and cand.text ~= word[2] then
         yield(Candidate("cadence",0,#code,word[2]," 联想"))
       end

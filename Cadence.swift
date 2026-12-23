@@ -23,6 +23,7 @@ enum Vault {
         return status == errSecSuccess
     }
 }
+@main enum Entry { static func main() { Worker.start(); Cadence.main() } }
 struct Editor: View {
     @State private var code = ""
     @State private var term = ""
@@ -67,8 +68,8 @@ struct Editor: View {
                     .foregroundStyle(.white).frame(width:46,height:46)
                     .background(.indigo.gradient,in:RoundedRectangle(cornerRadius:13))
                 VStack(alignment:.leading) {
-                    Text("Cadence").font(.title.bold())
-                    Text("个人词库").foregroundStyle(.secondary)
+                    Text("Cadence").font(.system(size:25, weight:.semibold, design:.rounded))
+                    Text("全拼 · 个人词库").foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button("键盘设置") {
@@ -98,7 +99,7 @@ struct Editor: View {
                         Spacer()
                         Button("发送拼音查询一次"){run(true)}.disabled(!valid || key.isEmpty)
                     }
-                    Text("只发送上方拼音和固定指令。每次点击会产生一次计费请求，每日最多 20 次，输出上限 48 tokens。")
+                    Text("输入时按 ⌃J 预览，5 秒内按 ⌃K 发送拼音，稍后按 Tab 查看建议。按钮与快捷键共用每日 20 次限额，单次输出上限 48 tokens。")
                         .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                 }.padding(10)
             }
@@ -109,7 +110,7 @@ struct Editor: View {
 class Delegate:NSObject,NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication)->Bool {true}
 }
-@main struct Cadence:App {
+struct Cadence:App {
     @NSApplicationDelegateAdaptor(Delegate.self) var delegate
     var body:some Scene {
         Window("Cadence",id:"editor"){Editor()}.windowResizability(.contentSize)

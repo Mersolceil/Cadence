@@ -23,7 +23,7 @@ def payload(code):
         raise ValueError("请检查拼音")
     return {"model": MODEL, "max_tokens": 48, "stream": False,
             "thinking": {"type": "disabled"},
-            "messages": [{"role": "system", "content": "将可能有错拼的中文全拼还原为一个最可能的中文或技术术语。只输出这个词，不要解释。"},
+            "messages": [{"role": "system", "content": "将有可能错拼的全拼解码为自然中文词语或完整句子。识别技术名词，保留英文标准大小写。只输出一个答案，不加标点和解释。"},
                          {"role": "user", "content": code}]}
 
 
@@ -96,11 +96,11 @@ def main():
 
 if __name__ == "__main__":
     try:
-        if sys.argv[1:] == ["--app"]:
+        if sys.argv[1:] in (["--app"], ["--inline"]):
             code, term, key = json.load(sys.stdin)
             if term is None:
                 result = cloud(code, key)
-                if not re.fullmatch(r"[\w.+#\-]{1,48}", result):
+                if not re.fullmatch(r"[\w.+# -]{1,64}" if sys.argv[1] == "--inline" else r"[\w.+#\-]{1,48}", result):
                     raise ValueError("返回结果不适合加词")
                 print(result)
             elif add(TERMS, code, term):

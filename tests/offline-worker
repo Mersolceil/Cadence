@@ -1,0 +1,5 @@
+#!/bin/bash
+set -eu
+read -r code
+[[ "$code" == "ceshi" && "$1" == --inline ]]
+printf '+离线样例' > "$HOME/.cadence-$2"
