@@ -37,6 +37,10 @@ function M.fini(env)
   env.conn:disconnect()
 end
 function M.func(input, env)
+  if env.engine.context:get_option("ascii_mode") then
+    for c in input:iter() do yield(c) end
+    return
+  end
   local word, code = env.next_word, env.engine.context.input
   if word and (os.time() > env.expiry or word[1]:sub(1,#code) ~= code) then
     env.next_word, word = nil, nil

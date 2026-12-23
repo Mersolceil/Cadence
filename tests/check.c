@@ -22,6 +22,14 @@ static int check(const char *keys,const char *expected,int limit) {
   api->free_context(&c);
   return !ok;
 }
+static int committed(const char *expected) {
+  RIME_STRUCT(RimeCommit,c);
+  if(!api->get_commit(s,&c)) return 1;
+  int bad = strcmp(c.text,expected)!=0;
+  printf("commit [%s] %s\n",c.text,bad?"FAIL":"OK");
+  api->free_commit(&c);
+  return bad;
+}
 int main(int argc,char**argv){
   if(argc!=4 || !dlopen(argv[3],RTLD_NOW|RTLD_GLOBAL)){fprintf(stderr,"%s\n",dlerror());return 2;}
   api=rime_get_api();
@@ -59,6 +67,27 @@ int main(int argc,char**argv){
     failures += c.menu.num_candidates<2 || strcmp(c.menu.candidates[1].text,"离线样例")!=0;
     api->free_context(&c);
   }
+  api->clear_composition(s);
+  RIME_STRUCT(RimeCommit,pending);
+  if(api->get_commit(s,&pending)) api->free_commit(&pending);
+  api->process_key(s,0xffe1,1);
+  api->process_key(s,0xffe1,1<<30);
+  failures+=!api->get_option(s,"ascii_mode");
+  failures+=check("gith","GitHub",2);
+  failures+=check("progra","programming",5);
+  failures+=check("deeps","DeepSeek",2);
+  api->process_key(s,0xff53,0);
+  failures+=committed("DeepSeek");
+  api->simulate_key_sequence(s,"abc123.");
+  failures+=committed("abc1");
+  api->simulate_key_sequence(s,"myVar");
+  api->process_key(s,32,0);
+  failures+=committed("myVar ");
+  failures+=check("HELL","HELLO",5);
+  api->process_key(s,0xffe1,1);
+  api->process_key(s,0xffe1,1<<30);
+  failures+=api->get_option(s,"ascii_mode");
+  failures+=committed("HELL");
   api->destroy_session(s);api->finalize();
   return failures;
 }
