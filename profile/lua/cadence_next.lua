@@ -1,9 +1,6 @@
 -- Keep only a reference to a public suggestion, never a copy of the commit.
 local pairs_by_term = {
-  GitHub={"cangku","仓库"}, Git={"fenzhi","分支"}, Docker={"rongqi","容器"},
-  ChatGPT={"duihua","对话"}, Codex={"renwu","任务"}, Claude={"code","Code"},
-  Notion={"shujuku","数据库"}, Obsidian={"biji","笔记"}, Markdown={"wendang","文档"},
-  API={"jiekou","接口"}, ["向量"]={"shujuku","数据库"}, ["大语言"]={"moxing","模型"},
+  ["向量"]={"shujuku","数据库"}, ["大语言"]={"moxing","模型"},
   ["提示"]={"ci","词"}, ["知识"]={"tupu","图谱"}, ["上下文"]={"chuangkou","窗口"},
   ["单元"]={"ceshi","测试"}, ["代码"]={"shencha","审查"}, ["拉取"]={"qingqiu","请求"},
   ["版本"]={"kongzhi","控制"}, ["依赖"]={"guanli","管理"}, ["分布式"]={"xitong","系统"},

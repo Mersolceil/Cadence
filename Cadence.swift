@@ -115,7 +115,6 @@ struct Editor: View {
                 Divider()
                 row("显示候选序号") {Toggle("显示候选序号",isOn:$style.labels).labelsHidden()}
                 Divider()
-                row("左 Shift 切换中英文") {Toggle("左 Shift 切换中英文",isOn:$style.shift).labelsHidden()}
             }
         }
     }

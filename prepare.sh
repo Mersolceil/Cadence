@@ -16,6 +16,6 @@ echo '614746013212937623d5bbab9901e9c43d1ec937aa32307d6b6092a05e308287  .work/s.
 codesign --verify --deep --strict .work/pkg/Payload/Squirrel.app
 out=.work/config
 mkdir -p "$out"
-cp -R "$ice"/{cn_dicts,en_dicts,lua,opencc,LICENSE,default.yaml,squirrel.yaml,rime_ice.*yaml,radical_pinyin.*yaml,melt_eng.*yaml,symbols_v.yaml} "$out/"
+cp -R "$ice"/{cn_dicts,lua,opencc,LICENSE,default.yaml,squirrel.yaml,rime_ice.*yaml,radical_pinyin.*yaml,symbols_v.yaml} "$out/"
 head -n 4 "$ice/custom_phrase.txt" > "$out/custom_phrase.txt"
 cp -R profile/ "$out/"

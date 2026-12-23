@@ -4,11 +4,33 @@ patch:
   "translator/enable_user_dict": true
   "translator/enable_sentence": true
   "switches/@3/reset": 0
-  "engine/processors/@before 0": lua_processor@*cadence_english*keys
-  "engine/processors/@before 1": lua_processor@*cadence_query
-  "engine/segmentors/@before 0": lua_segmentor@*cadence_english*segment
-  "engine/filters/@before 0": lua_filter@*cadence_next
-  "engine/translators/+": [table_translator@cadence_terms, "lua_translator@*cadence_english*words"]
+  "switches/@0/reset": 0
+  "schema/dependencies": [radical_pinyin]
+  "engine/processors/@before 0": lua_processor@*cadence_query
+  "engine/translators":
+    - punct_translator
+    - script_translator
+    - lua_translator@*date_translator
+    - lua_translator@*lunar
+    - lua_translator@*uuid
+    - table_translator@custom_phrase
+    - table_translator@radical_lookup
+    - lua_translator@*unicode
+    - lua_translator@*number_translator
+    - lua_translator@*calc_translator
+    - lua_translator@*force_gc
+    - table_translator@cadence_terms
+  "engine/filters":
+    - lua_filter@*cadence_next
+    - lua_filter@*corrector
+    - reverse_lookup_filter@radical_reverse_lookup
+    - lua_filter@*v_filter
+    - lua_filter@*pin_cand_filter
+    - lua_filter@*long_word_filter
+    - simplifier@emoji
+    - simplifier@traditionalize
+    - lua_filter@*search@radical_pinyin
+    - uniquifier
   cadence_terms:
     dictionary: ""
     user_dict: cadence_terms

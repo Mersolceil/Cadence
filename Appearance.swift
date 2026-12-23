@@ -14,7 +14,6 @@ struct Appearance: Equatable {
     var hue = -1
     var size = 16
     var labels = true
-    var shift = true
     var inline = false
     var highlight: Int { hue < 0 ? 0x2075FF : Self.pigments[hue] }
     var color: Color { Color(rgb: highlight) }
@@ -28,7 +27,6 @@ struct Appearance: Equatable {
             "  \"style/color_scheme_dark\": ": "cadence_dark",
             "    hilited_candidate_back_color: ":bgr, "  \"style/font_point\": ":String(size),
                      "  \"style/candidate_format\": ":labels ? "\"[label] [candidate][comment]\"" : "\"[candidate][comment]\""],
-         "default":["  \"ascii_composer/switch_key/Shift_L\": ":shift ? "commit_code" : "noop"],
          "rime_ice":["  \"cadence/inline\": ":inline ? "true" : "false"]]
     }
     static func file(_ name: String) -> URL { directory.appendingPathComponent(name + ".custom.yaml") }
@@ -43,7 +41,6 @@ struct Appearance: Equatable {
         if style.contains("\"style/color_scheme\": native") { a.hue = -1 }
         for n in [14, 16, 18] where style.contains("\"style/font_point\": \(n)") { a.size = n }
         a.labels = !style.contains("\"style/candidate_format\": \"[candidate]")
-        a.shift = (try? String(contentsOf:file("default"),encoding:.utf8))?.contains("Shift_L\": commit_code") == true
         a.inline = (try? String(contentsOf:file("rime_ice"),encoding:.utf8))?.contains("\"cadence/inline\": true") == true
         return a
     }

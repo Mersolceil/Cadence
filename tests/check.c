@@ -43,11 +43,11 @@ int main(int argc,char**argv){
   if(!s || !api->select_schema(s,"rime_ice"))return 2;
   int failures=check("nihao","你好",5);
   failures+=check("hzijie","直接",5);
-  failures+=check("chatgpt","ChatGPT",1);
-  failures+=check("githubcangku","GitHub仓库",1);
-  failures+=check("github","GitHub",1);
+  failures+=check("tishici","提示词",1);
+  failures+=check("daima","代码",1);
   api->process_key(s,32,0);
-  failures+=check("ca","仓库",2);
+  failures+=committed("代码");
+  failures+=check("she","审查",2);
   if (getenv("CADENCE_OFFLINE_TEST")) {
     api->clear_composition(s);
     api->simulate_key_sequence(s,"ceshi");
@@ -72,32 +72,8 @@ int main(int argc,char**argv){
   if(api->get_commit(s,&pending)) api->free_commit(&pending);
   api->process_key(s,0xffe1,1);
   api->process_key(s,0xffe1,1<<30);
-  failures+=!api->get_option(s,"ascii_mode");
-  failures+=check("pra","practice",2);
-  RIME_STRUCT(RimeContext,preview);
-  if(api->get_context(s,&preview)) {
-    printf("preview %s cursor %d\n",preview.composition.preedit,preview.composition.cursor_pos);
-    failures+=preview.composition.cursor_pos!=3;
-    failures+=!preview.composition.preedit || strcmp(preview.composition.preedit,"practice")!=0;
-    api->free_context(&preview);
-  } else failures++;
-  api->process_key(s,32,0);
-  failures+=committed("pra ");
-  failures+=check("gith","GitHub",2);
-  failures+=check("progra","programming",5);
-  failures+=check("deeps","DeepSeek",2);
-  api->process_key(s,0xff53,0);
-  failures+=committed("DeepSeek");
-  api->simulate_key_sequence(s,"abc123.");
-  failures+=committed("abc1");
-  api->simulate_key_sequence(s,"myVar");
-  api->process_key(s,32,0);
-  failures+=committed("myVar ");
-  failures+=check("HELL","HELLO",5);
-  api->process_key(s,0xffe1,1);
-  api->process_key(s,0xffe1,1<<30);
   failures+=api->get_option(s,"ascii_mode");
-  failures+=committed("HELL");
+  failures+=check("nihao","你好",5);
   api->destroy_session(s);api->finalize();
   return failures;
 }

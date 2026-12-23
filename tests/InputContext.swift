@@ -22,9 +22,9 @@ DispatchQueue.main.async {
             print("请先选择鼠须管简体并保持测试窗口在前台")
             exit(2)
         }
-        let codes: [Character: UInt16] = ["g":5,"i":34,"t":17,"h":4,"u":32,"b":11,
+        let codes: [Character: UInt16] = ["s":1,"g":5,"i":34,"t":17,"h":4,"u":32,"b":11,
             "c":8,"a":0,"n":45,"k":40," ":49,"j":38,"e":14,"z":6]
-        for (idx, c) in "githubcangku hzijie ".enumerated() {
+        for (idx, c) in "tishici hzijie ".enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(idx) * 0.07) {
                 guard let raw = CGEvent(keyboardEventSource: nil, virtualKey: codes[c]!, keyDown: true)
                     else { exit(2) }
@@ -33,8 +33,8 @@ DispatchQueue.main.async {
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-            let ok = view.string == "GitHub仓库直接" && !view.hasMarkedText()
-            print(ok ? "PASS · GitHub仓库直接" : "FAIL · 检查输入源及中英文状态")
+            let ok = view.string == "提示词直接" && !view.hasMarkedText()
+            print(ok ? "PASS · 提示词直接" : "FAIL · 检查输入源及中英文状态")
             exit(ok ? 0 : 1)
         }
     }
