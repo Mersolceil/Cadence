@@ -1,14 +1,14 @@
 patch:
   app_options: {}
-  "style/color_scheme": native
-  "style/color_scheme_dark": native
+  "style/color_scheme": cadence_light
+  "style/color_scheme_dark": cadence_dark
   "style/candidate_list_layout": linear
   "style/inline_preedit": true
   "style/inline_candidate": false
   "style/memorize_size": false
   "style/shadow_size": 0
-  "style/translucency": true
-  "style/mutual_exclusive": true
+  "style/translucency": false
+  "style/mutual_exclusive": false
   # Squirrel adds corner_radius to the insets. Keep 5 pt vertically.
   "style/hilited_corner_radius": 11
   "style/corner_radius": 12
@@ -16,30 +16,31 @@ patch:
   "style/border_width": -2
   "style/line_spacing": 0
   "style/font_face": ""
-  "style/font_point": 15
+  "style/font_point": 16
   "style/label_font_face": ""
-  "style/label_font_point": 11
+  "style/label_font_point": 10
   "style/comment_font_point": 11
   "style/candidate_format": "[label] [candidate][comment]"
+  # Squirrel stores sRGB colors in BGR order. The selected fill is #2075FF.
   "preset_color_schemes/cadence_light":
     name: Cadence Light
     color_space: srgb
-    back_color: 0xE6FFFDFC
-    candidate_text_color: 0x292622
-    label_color: 0x837C74
-    comment_text_color: 0x777068
-    hilited_candidate_back_color: 0xDD6F16
+    back_color: 0xF9F9F9
+    candidate_text_color: 0x262626
+    label_color: 0x888888
+    comment_text_color: 0x888888
+    hilited_candidate_back_color: 0xFF7520
     hilited_candidate_text_color: 0xFFFFFF
     hilited_candidate_label_color: 0xFFFFFF
     hilited_comment_text_color: 0xFFFFFF
   "preset_color_schemes/cadence_dark":
     name: Cadence Dark
     color_space: srgb
-    back_color: 0xE834302D
-    candidate_text_color: 0xFBFAF9
-    label_color: 0xBEB5AE
-    comment_text_color: 0xC9C2BC
-    hilited_candidate_back_color: 0xDD6F16
+    back_color: 0x303030
+    candidate_text_color: 0xF5F5F5
+    label_color: 0xADADAD
+    comment_text_color: 0xADADAD
+    hilited_candidate_back_color: 0xFF7520
     hilited_candidate_text_color: 0xFFFFFF
     hilited_candidate_label_color: 0xFFFFFF
     hilited_comment_text_color: 0xFFFFFF

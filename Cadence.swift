@@ -97,7 +97,7 @@ struct Editor: View {
             VStack(spacing:0) {
                 row("配色") {
                     Picker("配色", selection:$style.hue) {
-                        Text("跟随系统").tag(-1)
+                        Text("macOS 拼音").tag(-1)
                         Divider()
                         ForEach(Appearance.names.indices,id:\.self) { i in
                             Text(Appearance.names[i]).tag(i)
@@ -107,9 +107,9 @@ struct Editor: View {
                 Divider()
                 row("候选字大小") {
                     Picker("候选字大小",selection:$style.size) {
-                        Text("小").tag(13)
-                        Text("标准").tag(15)
-                        Text("大").tag(17)
+                        Text("小").tag(14)
+                        Text("标准").tag(16)
+                        Text("大").tag(18)
                     }.labelsHidden().pickerStyle(.segmented).frame(width:182)
                 }
                 Divider()
