@@ -1,13 +1,13 @@
 patch:
-  "schema/name": 清拼
+  "schema/name": Cadence
   "translator/enable_user_dict": true
   "translator/enable_sentence": true
   "switches/@3/reset": 0
-  "engine/filters/@before 0": lua_filter@*qing_next
-  "engine/translators/+": [table_translator@qing_terms]
-  qing_terms:
+  "engine/filters/@before 0": lua_filter@*cadence_next
+  "engine/translators/+": [table_translator@cadence_terms]
+  cadence_terms:
     dictionary: ""
-    user_dict: qing_terms
+    user_dict: cadence_terms
     db_class: stabledb
     enable_completion: false
     enable_sentence: false

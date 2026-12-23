@@ -29,7 +29,7 @@ function M.func(input, env)
       first = false
       yield(cand)
       if word and #code >= 2 and cand.text ~= word[2] then
-        yield(Candidate("qing",0,#code,word[2]," 联想"))
+        yield(Candidate("cadence",0,#code,word[2]," 联想"))
       end
     else
       yield(cand)

@@ -1,6 +1,6 @@
 # Rime table
 # coding: utf-8
-#@/db_name	qing_terms.txt
+#@/db_name	cadence_terms.txt
 #@/db_type	tabledb
 ChatGPT	chatgpt	100
 Codex	codex	100

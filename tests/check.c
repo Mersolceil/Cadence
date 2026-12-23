@@ -25,7 +25,7 @@ int main(int argc,char**argv){
   api=rime_get_api();
   RIME_STRUCT(RimeTraits,t);
   t.shared_data_dir=argv[1];t.user_data_dir=argv[2];
-  t.app_name="rime.qing";t.min_log_level=2;t.log_dir="";
+  t.app_name="rime.cadence";t.min_log_level=2;t.log_dir="";
   const char *modules[]={"default","lua",NULL};t.modules=modules;
   api->setup(&t);api->initialize(&t);
   api->start_maintenance(1);api->join_maintenance_thread();

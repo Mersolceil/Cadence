@@ -6,42 +6,53 @@ from pathlib import Path
 import re
 import signal
 import subprocess
-from urllib.parse import urlsplit
+import os, sys, fcntl
+from datetime import date
 
 HOME = Path.home() / "Library"
 TERMS = HOME / "Rime/custom_phrase.txt"
 ENGINE = HOME / "Input Methods/Squirrel.app/Contents/MacOS/Squirrel"
 
 
-def payload(code, model):
-    if not re.fullmatch("[a-z]{2,64}", code) or not re.fullmatch(r"[\w./:-]{1,80}", model):
-        raise ValueError("请检查拼音和模型名")
-    return {"model": model, "max_tokens": 48, "stream": False, "n": 1,
+MODEL = "deepseek-flash"
+HOST = "api.deepseek.com"
+USAGE = HOME / "Application Support/Cadence/usage.json"
+
+def payload(code):
+    if not re.fullmatch("[a-z]{2,64}", code):
+        raise ValueError("请检查拼音")
+    return {"model": MODEL, "max_tokens": 48, "stream": False,
+            "thinking": {"type": "disabled"},
             "messages": [{"role": "system", "content": "将可能有错拼的中文全拼还原为一个最可能的中文或技术术语。只输出这个词，不要解释。"},
                          {"role": "user", "content": code}]}
 
 
-def cloud(code):
-    url = urlsplit(input("完整 HTTPS Chat Completions 地址（无查询参数）> ").strip())
-    if (url.scheme != "https" or not url.hostname or url.username is not None
-            or url.query or url.fragment or not url.path.endswith("/chat/completions")):
-        raise ValueError("地址不符合要求")
-    data = payload(code, input("模型名 > ").strip())
-    print("仅此一次，超时 12 秒，不重试。会发送以下请求到", url.geturl())
-    print(json.dumps(data, ensure_ascii=False))
-    print("费用取决于服务商，无法保证金额上限。请先在供应商设置预算。")
-    if input("确认发送并接受可能的费用请输入 SEND > ") != "SEND":
-        return ""
-    token = getpass.getpass("临时 API Key（不保存）> ")
-    if not token:
-        return ""
-    conn = http.client.HTTPSConnection(url.hostname, url.port, timeout=12)
+def reserve(path):
+    path.parent.mkdir(mode=0o700, exist_ok=True, parents=True)
+    day = date.today().isoformat()
+    with path.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        state = json.loads(path.read_text()) if path.exists() else {}
+        count = state["count"] if state.get("day") == day else 0
+        if count >= 20:
+            raise ValueError("已达每日 20 次上限")
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"day":day, "count":count+1}))
+        tmp.replace(path)
+
+
+def cloud(code, token):
+    data = payload(code)
+    if not token or not token.isascii() or not token.isprintable():
+        raise ValueError("请填写有效的 DeepSeek API Key")
+    reserve(USAGE)
+    conn = http.client.HTTPSConnection(HOST, timeout=12)
     def timeout(*_):
         raise TimeoutError
     signal.signal(signal.SIGALRM, timeout)
     signal.alarm(12)
     try:
-        conn.request("POST", url.path, json.dumps(data).encode(),
+        conn.request("POST", "/chat/completions", json.dumps(data).encode(),
                      {"Authorization": "Bearer " + token, "Content-Type": "application/json"})
         response = conn.getresponse()
         if response.status != 200:
@@ -65,11 +76,15 @@ def add(path, code, term):
 
 def main():
     if not TERMS.is_file():
-        raise ValueError("请先安装清拼")
+        raise ValueError("请先安装Cadence")
     code = input("输入全拼或自定义简码（2 至 64 个字母）> ").strip().lower()
     term = input("输入要保存的词，或留空进入可选云端查询 > ").strip()
     if not term:
-        term = cloud(code)
+        print("发送至 api.deepseek.com，一次计费请求，12 秒超时，不重试。")
+        print(json.dumps(payload(code), ensure_ascii=False))
+        if input("输入 SEND 确认 > ") != "SEND":
+            return
+        term = cloud(code, os.getenv("DEEPSEEK_API_KEY") or getpass.getpass("DeepSeek API Key > "))
         if not term or not term.isprintable() or input(f"建议词 {term}，输入 y 保存 > ") != "y":
             return
     if add(TERMS, code, term):
@@ -81,7 +96,20 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        if sys.argv[1:] == ["--app"]:
+            code, term, key = json.load(sys.stdin)
+            if term is None:
+                result = cloud(code, key)
+                if not re.fullmatch(r"[\w.+#\-]{1,48}", result):
+                    raise ValueError("返回结果不适合加词")
+                print(result)
+            elif add(TERMS, code, term):
+                subprocess.run([str(ENGINE), "--reload"], stdout=subprocess.DEVNULL)
+                print("已保存到个人词库")
+            else:
+                print("这个词已存在")
+        else:
+            main()
     except (KeyboardInterrupt, EOFError):
         print("已取消")
     except Exception as e:

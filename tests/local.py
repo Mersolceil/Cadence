@@ -10,11 +10,26 @@ with TemporaryDirectory() as d:
     assert not a.add(p,'test','测试')
     assert p.read_text().strip() == '测试\ttest\t1000'
 
-with patch('http.client.HTTPSConnection') as conn, patch('getpass.getpass',return_value='fake'), patch('builtins.input',side_effect=['https://example.invalid/v1/chat/completions','mock','SEND']):
+with TemporaryDirectory() as d, patch('http.client.HTTPSConnection') as conn, patch.object(a,'USAGE',Path(d)/'usage.json'):
     resp = conn.return_value.getresponse.return_value
     resp.status = 200
     resp.read.return_value = '{"choices":[{"message":{"content":"测试"}}]}'.encode()
-    assert a.cloud('ceshi') == '测试'
+    assert a.cloud('ceshi','fake') == '测试'
+    conn.assert_called_once_with('api.deepseek.com',timeout=12)
     conn.return_value.request.assert_called_once()
     args = conn.return_value.request.call_args.args
-    assert a.json.loads(args[2])['max_tokens'] == 48
+    assert args[:2] == ('POST','/chat/completions')
+    body = a.json.loads(args[2])
+    assert body['max_tokens'] == 48 and body['model'] == 'deepseek-flash'
+    assert body['thinking']['type'] == 'disabled'
+    assert 'ceshi' not in a.USAGE.read_text()
+    state = a.json.loads(a.USAGE.read_text())
+    assert state['count'] == 1
+    state['count'] = 20
+    a.USAGE.write_text(a.json.dumps(state))
+    try:
+        a.cloud('ceshi','fake')
+        raise AssertionError('limit ignored')
+    except ValueError as exc:
+        assert '20' in str(exc)
+    conn.return_value.request.assert_called_once()
