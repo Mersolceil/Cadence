@@ -10,14 +10,19 @@ func find(_ id: String, _ all: Bool) -> TISInputSource? {
         return Unmanaged<CFString>.fromOpaque(p).takeUnretainedValue() as String == id
     }
 }
-if find(parent,true) == nil { print("TISRegisterInputSource", TISRegisterInputSource(app as CFURL)) }
-if !CommandLine.arguments.contains("--check") {
-  for id in [parent,hans] {
-    if let source = find(id,true), find(id,false) == nil {
+if CommandLine.arguments.contains("--check") {
+    guard find(hans,false) != nil else {
+        print("尚未启用，请在键盘设置中添加鼠须管")
+        exit(1)
+    }
+    print("Enabled", hans)
+    exit(0)
+}
+if find(parent,true) == nil {
+    print("TISRegisterInputSource", TISRegisterInputSource(app as CFURL))
+}
+for id in [parent,hans] {
+    if let source = find(id,true) {
         print("TISEnableInputSource",id,TISEnableInputSource(source))
     }
 }
-  exit(0)
-}
-guard find(hans,false) != nil else {print("尚未启用，请在键盘设置中添加鼠须管");exit(1)}
-print("Enabled", hans)
