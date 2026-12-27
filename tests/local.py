@@ -5,7 +5,16 @@ import assistant as a
 
 with TemporaryDirectory() as d:
     p = Path(d) / 'test.txt'
-    p.touch()
+    p.write_bytes("合成样词\thcyc\r\n".encode())
+    assert not a.add(p, 'hcyc', '合成样词')
+    try:
+        a.add(p, 'bqcs', '#标签')
+        raise AssertionError('comment accepted')
+    except ValueError as exc:
+        assert '#' in str(exc)
+    assert p.read_bytes() == "合成样词\thcyc\r\n".encode()
+    assert a.add(p, 'csharp', 'C#')
+    p.write_text('')
     assert a.add(p,'test','测试')
     assert not a.add(p,'test','测试')
     assert p.read_text().strip() == '测试\ttest\t1000'

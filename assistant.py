@@ -66,12 +66,25 @@ def cloud(code, token):
 def add(path, code, term):
     if not re.fullmatch("[a-z]{2,64}", code) or not re.fullmatch(r"[\w.+#\-\u4e00-\u9fff]{1,48}", term):
         raise ValueError("请使用小写字母编码和不含空白的短词")
+    if term.startswith("#"):
+        raise ValueError("词条不能以 # 开头，Rime 会将其视为注释")
     with path.open("r+", encoding="utf-8") as f:
-        if any(line.split("\t")[:2] == [term, code] for line in f):
+        fcntl.flock(f, fcntl.LOCK_EX)
+        if any(line.rstrip("\r\n").split("\t")[:2] == [term, code] for line in f):
             return False
         f.seek(0, 2)
         f.write(f"\n{term}\t{code}\t1000\n")
     return True
+
+
+def save(code, term):
+    if not add(TERMS, code, term):
+        return "这个词已存在"
+    try:
+        subprocess.run([str(ENGINE), "--reload"], check=True, stdout=subprocess.DEVNULL)
+    except (OSError, subprocess.CalledProcessError):
+        return "已保存到个人词库。自动重载失败，请在鼠须管菜单点「重新部署」。"
+    return "已保存到个人词库"
 
 
 def main():
@@ -87,11 +100,7 @@ def main():
         term = cloud(code, os.getenv("DEEPSEEK_API_KEY") or getpass.getpass("DeepSeek API Key > "))
         if not term or not term.isprintable() or input(f"建议词 {term}，输入 y 保存 > ") != "y":
             return
-    if add(TERMS, code, term):
-        print("已写入个人词库。若未生效，请在鼠须管菜单点「重新部署」。")
-        subprocess.run([str(ENGINE), "--reload"], check=True)
-    else:
-        print("已有这个词。")
+    print(save(code, term))
 
 
 if __name__ == "__main__":
@@ -103,11 +112,8 @@ if __name__ == "__main__":
                 if not re.fullmatch(r"[\w.+# -]{1,64}" if sys.argv[1] == "--inline" else r"[\w.+#\-]{1,48}", result):
                     raise ValueError("返回结果不适合加词")
                 print(result)
-            elif add(TERMS, code, term):
-                subprocess.run([str(ENGINE), "--reload"], stdout=subprocess.DEVNULL)
-                print("已保存到个人词库")
             else:
-                print("这个词已存在")
+                print(save(code, term))
         else:
             main()
     except (KeyboardInterrupt, EOFError):

@@ -12,7 +12,7 @@ function M.init(env)
   local file = io.open(rime_api.get_user_data_dir().."/custom_phrase.txt","r")
   if file then
     for line in file:lines() do
-      local term, code = line:match("^([^#%s][^%s]*)%s+([a-z]+)%s")
+      local term, code = line:match("^([^#%s][^%s]*)\t([a-z]+)%f[\t\r%z]")
       if code and #code <= 64 then
         for i = 3, #code - 1 do
           local prefix = code:sub(1,i)
