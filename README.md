@@ -2,6 +2,8 @@
 
 [下载 v1.2.1 源码安装包](https://github.com/Mersolceil/Cadence/releases/download/v1.2.1/Cadence-1.2.1.zip) · [版本说明](https://github.com/Mersolceil/Cadence/releases/tag/v1.2.1)
 
+以下说明适用于当前 main 分支。上方 v1.2.1 安装包不含后续维护改动。
+
 macOS 简体全拼方案，适合日常写作、编程和技术笔记。全拼、纠错、个人调频和短语联想在本机运行。遇到难拆的拼音，可以手动向 DeepSeek 查询，保留本地首选词。
 
 | 输入 | 操作 | 结果 |
@@ -31,9 +33,10 @@ macOS 简体全拼方案，适合日常写作、编程和技术笔记。全拼�
 
 在「个人词库」把「个人知识库」保存为 `grzsk`，下次只打 `grz` 就能看到补全建议。输入至少三个字母，且前缀只匹配一个自定义词条时才提示。补全保留本地首选，不调用模型。
 
-- 空格提交首选，数字 1–5 选词。回车提交原始编码。英文请切换到 macOS 自带 ABC。Shift 不切换输入模式。Cadence 不接管 Control + J、Control + K、Tab、Shift + Tab，也不再用 F4 或 Control + 反引号调出方案菜单。
+- 按 ↓ 展开候选，每页最多 20 个。方向键移动，空格选中，Esc 收起。
+- 空格提交首选，数字 1–5 选词。回车提交原始编码。短按 Caps Lock 切换 ABC 和中文取决于 macOS 键盘设置。Cadence 不再单独切换英文状态。Shift 不切换输入模式。Cadence 不接管 Control + J、Control + K、Tab、Shift + Tab，也不再用 F4 或 Control + 反引号调出方案菜单。
 - 从 Finder 打开 `~/Applications/Cadence.app`，在「个人词库」填入简码和词条即可保存。如未生效，请在鼠须管菜单点「重新部署」。命令行入口为 `Cadence.command`。
-- 88 个预设词条在 [cadence_terms.txt](profile/cadence_terms.txt)。21 组本地联想使用上屏词匹配，15 秒内输入匹配的前两个字母即可看到建议。选词调频由 Rime 用户词典处理。
+- 25 个预设词条在 [cadence_terms.txt](profile/cadence_terms.txt)。11 组本地联想使用上屏词匹配，15 秒内输入匹配的前两个字母即可看到建议。选词调频由 Rime 用户词典处理。
 - 需要删词时编辑 `~/Library/Rime/custom_phrase.txt` 后重新部署。自动学习位于 `rime_ice.userdb`，移动或备份前先退出鼠须管。
 
 ## 可选的 DeepSeek 查询
@@ -49,8 +52,9 @@ macOS 简体全拼方案，适合日常写作、编程和技术笔记。全拼�
 ## 开发与验证
 
 - `bash prepare.sh` 下载并校验依赖。用 `bash build-app.sh` 可单独编译并安装助手。
-- `bash tests/run.sh` 使用隔离目录中的真实 librime 和替代助手验证拼音、纠错、混输、联想及快捷键候选。首次运行需要下载 C 头文件。
+- `bash tests/run.sh` 使用隔离目录中的真实 librime 和替代助手验证拼音、纠错、展开候选、联想及快捷键候选。首次运行需要下载 C 头文件。
 - `PYTHONPATH=. /usr/bin/python3 tests/local.py` 使用模拟网络验证请求结构、次数限制和本地加词。上述测试不调用计费接口。
+- `/usr/bin/python3 tests/save.py` 通过临时目录和替代重载程序测试图形助手的保存接口与命令行加词。
 - 已启用鼠须管简体且处于中文模式时执行 `bash tests/native.sh`。它打开自己的 AppKit 文本框，仅向该窗口的输入上下文发送测试键码，验证「提示词直接」上屏。这会像日常输入一样影响本机词频。
 - 卸载时先切回其他输入源，在键盘设置中删除鼠须管。可在助手中点「忘记密钥」，退出两个应用后移走 `~/Applications/Cadence.app`、`~/Library/Input Methods/Squirrel.app`。保留 `~/Library/Rime` 作为个人数据备份。
 
