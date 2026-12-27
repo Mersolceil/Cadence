@@ -15,6 +15,11 @@ static int check(const char *keys,const char *expected,int limit) {
   printf("%s:",keys);
   for(int i=0;i<c.menu.num_candidates;i++){
     char *word=c.menu.candidates[i].text;
+    if(i && !strcmp(word,c.menu.candidates[i-1].text)) {
+      printf(" 重复候选 %s",word);
+      ok=0;
+      break;
+    }
     printf(" %s",word);
     if(i<limit && !strcmp(word,expected)) ok=1;
   }
@@ -42,6 +47,24 @@ int main(int argc,char**argv){
   s=api->create_session();
   if(!s || !api->select_schema(s,"rime_ice"))return 2;
   int failures=check("nihao","你好",5);
+  failures+=check("xiangliangshujuku","向量数据库",1);
+  if(getenv("CADENCE_TEST_TWO_COLUMNS")) {
+    failures+=check("hcy","合成样词",2);
+    failures+=check("hcyc","合成样词",1);
+  }
+  RIME_STRUCT(RimeContext,grid);
+  int keys[]={0,0xff54,0xff54,0xff53,0xff1b};
+  int sizes[]={5,20,20,20,5}, indices[]={0,0,5,6,0};
+  for(int j=0;j<5;j++){
+    if(j) failures+=!api->process_key(s,keys[j],0);
+    if(!api->get_context(s,&grid)) return 2;
+    int breaks=0;
+    for(int i=0;i<grid.menu.num_candidates;i++)
+      if(grid.menu.candidates[i].comment && strchr(grid.menu.candidates[i].comment,'\n')) breaks++;
+    printf("grid %d %d %d\n",grid.menu.num_candidates,grid.menu.highlighted_candidate_index,breaks);
+    failures+=grid.menu.num_candidates!=sizes[j] || grid.menu.highlighted_candidate_index!=indices[j] || breaks!=sizes[j]/5-1;
+    api->free_context(&grid);
+  }
   failures+=check("hzijie","直接",5);
   failures+=check("tishici","提示词",1);
   failures+=check("daima","代码",1);
@@ -74,6 +97,17 @@ int main(int argc,char**argv){
   api->process_key(s,0xffe1,1<<30);
   failures+=api->get_option(s,"ascii_mode");
   failures+=check("nihao","你好",5);
+  // macOS can switch input sources between lock events. A single event
+  // must never leave the Chinese session in ASCII mode.
+  const int lockMasks[]={0,2,0,0,2,2};
+  for(size_t pass=0;pass<sizeof(lockMasks)/sizeof(lockMasks[0]);pass++){
+    api->clear_composition(s);
+    int handled=api->process_key(s,0xffe5,lockMasks[pass]);
+    int ascii=api->get_option(s,"ascii_mode");
+    printf("CapsLock mask=%d handled=%d ascii=%d\n",lockMasks[pass],handled,ascii);
+    failures+=handled || ascii;
+    failures+=check("nihao","你好",5);
+  }
   api->destroy_session(s);api->finalize();
   return failures;
 }
