@@ -39,9 +39,26 @@ struct Editor: View {
     @State private var words: [(String,String)] = []
     @State private var savedKey = false
     @State private var message = ""
+    @State private var loadingWords = false
+    @State private var wordReadFailed = false
+
     private func loadWords() {
-        guard let data = try? String(contentsOf:Appearance.directory.appendingPathComponent("custom_phrase.txt"),encoding:.utf8) else {return}
-        words = data.split(whereSeparator: \.isNewline).reversed().compactMap { line in
+        guard !loadingWords else { return }
+        loadingWords = true
+        let url = Appearance.directory.appendingPathComponent("custom_phrase.txt")
+        Task { @MainActor in
+            let result = await Task.detached(priority: .userInitiated) {
+                try? Self.readWords(url)
+            }.value
+            words = result ?? []
+            wordReadFailed = result == nil
+            loadingWords = false
+        }
+    }
+
+    nonisolated private static func readWords(_ url: URL) throws -> [(String,String)] {
+        let data = try String(contentsOf: url, encoding: .utf8)
+        return data.split(whereSeparator: \.isNewline).reversed().compactMap { line in
             let f = line.split(separator:"\t")
             guard !line.hasPrefix("#"), f.count >= 2 else {return nil}
             return (String(f[0]),String(f[1]))
@@ -145,15 +162,24 @@ struct Editor: View {
                 Text("使用 DeepSeek，按次计费").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("添加词条"){run(false)}.buttonStyle(.borderedProminent)
-                    .disabled(!valid || term.isEmpty || busy)
+                    .disabled(!valid || term.isEmpty || busy || loadingWords)
             }
             if !status.isEmpty {Text(status).font(.callout).foregroundStyle(.secondary)}
             HStack {
                 Text("已添加").font(.headline)
                 Spacer()
-                Text("\(words.count) 个词条").foregroundStyle(.secondary).font(.callout)
+                if !loadingWords && !wordReadFailed {
+                    Text("\(words.count) 个词条").foregroundStyle(.secondary).font(.callout)
+                }
             }.padding(.top,12)
-            if words.isEmpty {
+            if loadingWords {
+                ProgressView("正在读取词库…").frame(maxWidth:.infinity,maxHeight:.infinity)
+            } else if wordReadFailed {
+                VStack(spacing:10) {
+                    Text("无法读取个人词库，请检查 custom_phrase.txt。")
+                    Button("重新读取"){loadWords()}
+                }.frame(maxWidth:.infinity,maxHeight:.infinity)
+            } else if words.isEmpty {
                 VStack(spacing:10) {
                     Image(systemName:"text.book.closed").font(.system(size:26,weight:.light))
                     Text("还没有自定义词条").font(.callout)
