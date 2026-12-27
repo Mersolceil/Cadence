@@ -22,15 +22,15 @@ patch:
   "style/label_font_point": 10
   "style/comment_font_point": 11
   "style/candidate_format": "[label] [candidate][comment]"
-  # Squirrel stores sRGB colors in BGR order. The selected fill is #2075FF.
+  # Squirrel stores sRGB colors in BGR order. The selected fill is #196BEB.
   "preset_color_schemes/cadence_light":
     name: Cadence Light
     color_space: srgb
     back_color: 0xF9F9F9
     candidate_text_color: 0x262626
-    label_color: 0x888888
-    comment_text_color: 0x888888
-    hilited_candidate_back_color: 0xFF7520
+    label_color: 0x707070
+    comment_text_color: 0x707070
+    hilited_candidate_back_color: 0xEB6B19
     hilited_candidate_text_color: 0xFFFFFF
     hilited_candidate_label_color: 0xFFFFFF
     hilited_comment_text_color: 0xFFFFFF
@@ -41,7 +41,7 @@ patch:
     candidate_text_color: 0xF5F5F5
     label_color: 0xADADAD
     comment_text_color: 0xADADAD
-    hilited_candidate_back_color: 0xFF7520
+    hilited_candidate_back_color: 0xEB6B19
     hilited_candidate_text_color: 0xFFFFFF
     hilited_candidate_label_color: 0xFFFFFF
     hilited_comment_text_color: 0xFFFFFF

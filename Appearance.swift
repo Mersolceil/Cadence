@@ -15,7 +15,7 @@ struct Appearance: Equatable {
     var size = 16
     var labels = true
     var inline = false
-    var highlight: Int { hue < 0 ? 0x2075FF : Self.pigments[hue] }
+    var highlight: Int { hue < 0 ? 0x196BEB : Self.pigments[hue] }
     var color: Color { Color(rgb: highlight) }
     var bgr: String {
         let n = highlight
@@ -30,21 +30,39 @@ struct Appearance: Equatable {
          "rime_ice":["  \"cadence/inline\": ":inline ? "true" : "false"]]
     }
     static func file(_ name: String) -> URL { directory.appendingPathComponent(name + ".custom.yaml") }
+    // Match only the simple quoted or bare values in Cadence's own templates.
+    private static func valueRange(_ line: String, after prefix: String) -> Range<String.Index>? {
+        guard line.hasPrefix(prefix) else { return nil }
+        return line.dropFirst(prefix.count).range(
+            of: #"^(?:"[^"]*"|[^"\s#]+)(?=\s*(?:#|$))"#, options: .regularExpression)
+    }
     static func current() -> Self {
+        func lines(_ name: String) -> [String] {
+            let text = (try? String(contentsOf: file(name), encoding: .utf8)) ?? ""
+            return text.components(separatedBy: "\n")
+        }
+        func values(_ lines: [String], _ prefix: String) -> [String] {
+            lines.compactMap { line in
+                valueRange(line, after: prefix).map { String(line[$0]) }
+            }
+        }
         var a = Self()
-        let style = (try? String(contentsOf: file("squirrel"), encoding:.utf8)) ?? ""
+        let style = lines("squirrel")
+        let colors = values(style, "    hilited_candidate_back_color: ")
         for i in pigments.indices {
             var sample = Self()
             sample.hue = i
-            if style.contains("hilited_candidate_back_color: " + sample.bgr) { a.hue = i }
+            if colors.contains(sample.bgr) { a.hue = i }
         }
-        if style.contains("\"style/color_scheme\": native") { a.hue = -1 }
-        for n in [14, 16, 18] where style.contains("\"style/font_point\": \(n)") { a.size = n }
-        a.labels = !style.contains("\"style/candidate_format\": \"[candidate]")
-        a.inline = (try? String(contentsOf:file("rime_ice"),encoding:.utf8))?.contains("\"cadence/inline\": true") == true
+        if values(style, "  \"style/color_scheme\": ") == ["native"] { a.hue = -1 }
+        if let raw = values(style, "  \"style/font_point\": ").first,
+           let size = Int(raw), [14, 16, 18].contains(size) { a.size = size }
+        a.labels = values(style, "  \"style/candidate_format\": ") != ["\"[candidate][comment]\""]
+        a.inline = values(lines("rime_ice"), "  \"cadence/inline\": ") == ["true"]
         return a
     }
-    func apply() throws {
+    func apply(from saved: Self) throws {
+        let previous = saved.changes
         var edits: [(URL,String,String)] = []
         for (name, pairs) in changes {
             let url = Self.file(name)
@@ -53,7 +71,16 @@ struct Appearance: Equatable {
             for (prefix, value) in pairs {
                 let ids = lines.indices.filter { lines[$0].hasPrefix(prefix) }
                 guard ids.count == (prefix.contains("back_color") ? 2 : 1) else {throw CocoaError(.fileReadCorruptFile)}
-                for i in ids { lines[i] = prefix + value }
+                for i in ids {
+                    guard let range = Self.valueRange(lines[i], after: prefix) else {
+                        throw CocoaError(.fileReadCorruptFile)
+                    }
+                    // Selecting a palette also activates the two Cadence schemes.
+                    let activateTheme = hue != saved.hue && prefix.contains("style/color_scheme")
+                    if activateTheme || previous[name]?[prefix] != value {
+                        lines[i].replaceSubrange(range, with: value)
+                    }
+                }
             }
             let new = lines.joined(separator:"\n")
             if new != old { edits.append((url,old,new)) }
@@ -88,7 +115,7 @@ struct CandidatePreview: View {
                     HStack(spacing:5) {
                         if style.labels {
                             Text("\(i+1)").font(.system(size:10))
-                                .foregroundStyle(white ? Color.white : Color(rgb:dark ? 0xADADAD : 0x888888))
+                                .foregroundStyle(white ? Color.white : Color(rgb:dark ? 0xADADAD : 0x707070))
                         }
                         Text(options[i]).font(.system(size:CGFloat(style.size)))
                             .foregroundStyle(white ? Color.white : Color(rgb:dark ? 0xF5F5F5 : 0x262626))
@@ -96,6 +123,7 @@ struct CandidatePreview: View {
                         .background(i == selected ? style.color : .clear, in:Capsule())
                         .contentShape(Rectangle())
                 }.buttonStyle(.plain).accessibilityLabel("预览 " + options[i])
+                    .accessibilityAddTraits(i == selected ? .isSelected : [])
             }
         }.padding(2.5)
             .background(Color(rgb:dark ? 0x303030 : 0xF9F9F9),in:Capsule())

@@ -41,7 +41,7 @@ struct Editor: View {
     @State private var message = ""
     private func loadWords() {
         guard let data = try? String(contentsOf:Appearance.directory.appendingPathComponent("custom_phrase.txt"),encoding:.utf8) else {return}
-        words = data.split(separator:"\n").reversed().compactMap { line in
+        words = data.split(whereSeparator: \.isNewline).reversed().compactMap { line in
             let f = line.split(separator:"\t")
             guard !line.hasPrefix("#"), f.count >= 2 else {return nil}
             return (String(f[0]),String(f[1]))
@@ -128,7 +128,7 @@ struct Editor: View {
             VStack(spacing:0) {
                 row("拼音") {
                     TextField("例如 shiguang",text:$code).textFieldStyle(.plain).multilineTextAlignment(.trailing)
-                        .onChange(of:code) {_,_ in status = ""}
+                        .onChange(of:code) { _, value in if !value.isEmpty { status = "" } }
                 }
                 Divider()
                 row("词条") {
@@ -244,7 +244,13 @@ struct Editor: View {
                 else if !message.isEmpty {Text(message).foregroundStyle(.secondary).font(.callout)}
                 if page != .words || style != saved {
                     Button("应用更改"){
-                        do {try style.apply(); saved = style; message = "已请求重新部署"}
+                        do {
+                            try style.apply(from: saved)
+                            let updated = Appearance.current()
+                            saved = updated
+                            style = updated
+                            message = "已请求重新部署"
+                        }
                         catch {failure = true}
                     }.buttonStyle(.borderedProminent).disabled(style == saved || busy)
                 }
