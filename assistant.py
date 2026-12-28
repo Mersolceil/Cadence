@@ -77,8 +77,24 @@ def add(path, code, term):
     return True
 
 
+def require_terms_file():
+    if not TERMS.parent.is_dir():
+        raise ValueError("找不到 Rime 数据目录，请先安装 Cadence 或恢复备份。")
+    if not TERMS.is_file():
+        raise ValueError("找不到可用的 custom_phrase.txt。请恢复个人词库备份；如确认无需旧词条，可创建 UTF-8 空文件。")
+
+
 def save(code, term):
-    if not add(TERMS, code, term):
+    require_terms_file()
+    try:
+        added = add(TERMS, code, term)
+    except FileNotFoundError:
+        raise ValueError("个人词库已不存在，请恢复 custom_phrase.txt 后重试。") from None
+    except UnicodeDecodeError:
+        raise ValueError("个人词库不是有效的 UTF-8 文本，请恢复备份或修正编码后重试。") from None
+    except OSError:
+        raise ValueError("无法读取或写入个人词库，请检查文件权限和磁盘空间。") from None
+    if not added:
         return "这个词已存在"
     try:
         subprocess.run([str(ENGINE), "--reload"], check=True, stdout=subprocess.DEVNULL)
@@ -88,8 +104,7 @@ def save(code, term):
 
 
 def main():
-    if not TERMS.is_file():
-        raise ValueError("请先安装Cadence")
+    require_terms_file()
     code = input("输入全拼或自定义简码（2 至 64 个字母）> ").strip().lower()
     term = input("输入要保存的词，或留空进入可选云端查询 > ").strip()
     if not term:

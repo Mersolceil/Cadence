@@ -162,7 +162,7 @@ struct Editor: View {
                 Text("使用 DeepSeek，按次计费").font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("添加词条"){run(false)}.buttonStyle(.borderedProminent)
-                    .disabled(!valid || term.isEmpty || busy || loadingWords)
+                    .disabled(!valid || term.isEmpty || busy || loadingWords || wordReadFailed)
             }
             if !status.isEmpty {Text(status).font(.callout).foregroundStyle(.secondary)}
             HStack {
@@ -176,7 +176,12 @@ struct Editor: View {
                 ProgressView("正在读取词库…").frame(maxWidth:.infinity,maxHeight:.infinity)
             } else if wordReadFailed {
                 VStack(spacing:10) {
-                    Text("无法读取个人词库，请检查 custom_phrase.txt。")
+                    Text("无法读取个人词库").font(.headline)
+                    Text("请检查 ~/Library/Rime/custom_phrase.txt 的权限与 UTF-8 编码。")
+                        .font(.callout).multilineTextAlignment(.center)
+                    Text("如果文件不存在，请先恢复备份；确认无需旧词条时，可创建空文件后重新读取。")
+                        .font(.callout).foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                     Button("重新读取"){loadWords()}
                 }.frame(maxWidth:.infinity,maxHeight:.infinity)
             } else if words.isEmpty {

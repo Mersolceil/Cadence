@@ -37,6 +37,7 @@ macOS 简体全拼方案，适合日常写作、编程和技术笔记。全拼�
 - 空格提交首选，数字 1–5 选词。回车提交原始编码。短按 Caps Lock 切换 ABC 和中文取决于 macOS 键盘设置。Cadence 不再单独切换英文状态。Shift 不切换输入模式。Cadence 不接管 Control + J、Control + K、Tab、Shift + Tab，也不再用 F4 或 Control + 反引号调出方案菜单。
 - 从 Finder 打开 `~/Applications/Cadence.app`，在「个人词库」填入简码和词条即可保存。如未生效，请在鼠须管菜单点「重新部署」。命令行入口为 `Cadence.command`。
 - 25 个预设词条在 [cadence_terms.txt](profile/cadence_terms.txt)。11 组本地联想使用上屏词匹配，15 秒内输入匹配的前两个字母即可看到建议。选词调频由 Rime 用户词典处理。
+- 个人词库无法读取时，请先恢复备份或检查 UTF-8 编码与文件权限，再点「重新读取」。确认无需恢复旧词条时，可以创建空的 `custom_phrase.txt`；助手不会自动覆盖损坏或缺失的词库。
 - 需要删词时编辑 `~/Library/Rime/custom_phrase.txt` 后重新部署。自动学习位于 `rime_ice.userdb`，移动或备份前先退出鼠须管。
 
 ## 可选的 DeepSeek 查询
