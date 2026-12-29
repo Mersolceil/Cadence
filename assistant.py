@@ -1,6 +1,5 @@
 """Local term editor. Network access requires a separate explicit action."""
 import getpass
-import http.client
 import json
 from pathlib import Path
 import re
@@ -46,6 +45,7 @@ def cloud(code, token):
     if not token or not token.isascii() or not token.isprintable():
         raise ValueError("请填写有效的 DeepSeek API Key")
     reserve(USAGE)
+    import http.client
     conn = http.client.HTTPSConnection(HOST, timeout=12)
     def timeout(*_):
         raise TimeoutError

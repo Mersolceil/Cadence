@@ -28,7 +28,52 @@ enum Page: String, CaseIterable {
     case appearance = "输入与外观", words = "个人词库", cloud = "DeepSeek"
 }
 
+private actor WordReader {
+    private var snapshot: (bytes: Data, rows: [(String, String)])?
+
+    func read(_ url: URL) async throws -> [(String, String)] {
+        do {
+            for attempt in 0...25 {
+                try Task.checkCancellation()
+                if let bytes = try Self.readUnlockedFile(url) {
+                    if let snapshot, bytes == snapshot.bytes { return snapshot.rows }
+                    snapshot = nil
+                    guard let data = String(data: bytes, encoding: .utf8) else {
+                        throw CocoaError(.fileReadCorruptFile)
+                    }
+                    let rows: [(String, String)] = data.split(whereSeparator: \.isNewline).reversed().compactMap { line in
+                        let f = line.split(separator: "\t")
+                        guard !line.hasPrefix("#"), f.count >= 2 else { return nil }
+                        return (String(f[0]), String(f[1]))
+                    }
+                    if bytes.count <= 4 * 1024 * 1024 && rows.count <= 100_000 {
+                        snapshot = (bytes, rows)
+                    }
+                    return rows
+                }
+                if attempt < 25 { try await Task.sleep(nanoseconds: 20_000_000) }
+            }
+            throw POSIXError(.EWOULDBLOCK)
+        } catch {
+            snapshot = nil
+            throw error
+        }
+    }
+
+    // Cooperate with assistant.py's exclusive lock without blocking the executor.
+    private static func readUnlockedFile(_ url: URL) throws -> Data? {
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        guard flock(file.fileDescriptor, LOCK_SH | LOCK_NB) == 0 else {
+            if errno == EWOULDBLOCK { return nil }
+            throw POSIXError(.EIO)
+        }
+        return try file.readToEnd() ?? Data()
+    }
+}
+
 struct Editor: View {
+    @State private var reader = WordReader()
     @State private var page: Page = .appearance
     @State private var saved = Appearance.current()
     @State private var style = Appearance.current()
@@ -47,23 +92,13 @@ struct Editor: View {
         loadingWords = true
         let url = Appearance.directory.appendingPathComponent("custom_phrase.txt")
         Task { @MainActor in
-            let result = await Task.detached(priority: .userInitiated) {
-                try? Self.readWords(url)
-            }.value
+            let result = try? await reader.read(url)
             words = result ?? []
             wordReadFailed = result == nil
             loadingWords = false
         }
     }
 
-    nonisolated private static func readWords(_ url: URL) throws -> [(String,String)] {
-        let data = try String(contentsOf: url, encoding: .utf8)
-        return data.split(whereSeparator: \.isNewline).reversed().compactMap { line in
-            let f = line.split(separator:"\t")
-            guard !line.hasPrefix("#"), f.count >= 2 else {return nil}
-            return (String(f[0]),String(f[1]))
-        }
-    }
     private func loadKey() {
         if !keyLoaded {
             key = Vault.read()

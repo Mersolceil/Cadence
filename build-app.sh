@@ -5,7 +5,7 @@ dst="${CADENCE_DEST:-$HOME/Applications/Cadence.app}"
 [[ ! -e "$dst" ]] || { echo "已存在 ${dst}，未覆盖"; exit 1; }
 pkg=.work/Cadence.app
 mkdir -p "$pkg/Contents/MacOS" "$pkg/Contents/Resources" "$(dirname "$dst")"
-swiftc -module-cache-path .work/modules -parse-as-library Cadence.swift Appearance.swift Worker.swift -o "$pkg/Contents/MacOS/Cadence"
+swiftc -O -module-cache-path .work/modules -parse-as-library Cadence.swift Appearance.swift Worker.swift -o "$pkg/Contents/MacOS/Cadence"
 icons=.work/Cadence.iconset
 mkdir -p "$icons"
 swift -module-cache-path .work/modules Icon.swift .work/icon.png
