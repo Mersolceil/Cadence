@@ -48,6 +48,7 @@ enum Worker {
             task.waitUntilExit()
             if task.terminationStatus == 0 {return "+" + result}
             if result.contains("20 次") {return "-今日已达上限"}
+            if result.contains("用量记录") {return "-用量记录异常 · 未发送请求"}
             if result.contains("401") {return "-请更换密钥"}
             if result.contains("402") {return "-余额不足"}
         } catch {}

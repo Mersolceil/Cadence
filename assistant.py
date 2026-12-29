@@ -31,8 +31,21 @@ def reserve(path):
     day = date.today().isoformat()
     with path.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        state = json.loads(path.read_text()) if path.exists() else {}
-        count = state["count"] if state.get("day") == day else 0
+        count = 0
+        if path.exists():
+            try:
+                state = json.loads(path.read_text(encoding="utf-8"))
+                recorded_day = state["day"]
+                recorded_count = state["count"]
+                if (date.fromisoformat(recorded_day).isoformat() != recorded_day
+                        or type(recorded_count) is not int or not 0 <= recorded_count <= 20):
+                    raise ValueError
+                if recorded_day > day:
+                    raise ValueError
+                if recorded_day == day:
+                    count = recorded_count
+            except (OSError, TypeError, ValueError, KeyError):
+                raise ValueError("云端查询用量记录无法读取或已损坏，请检查 usage.json 或恢复备份；未发送请求。") from None
         if count >= 20:
             raise ValueError("已达每日 20 次上限")
         tmp = path.with_suffix(".tmp")

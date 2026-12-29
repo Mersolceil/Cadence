@@ -48,7 +48,7 @@ macOS 简体全拼方案，适合日常写作、编程和技术笔记。全拼�
 
 请求只包含当前拼音和固定指令，不读取光标周围文字、应用文档或剪贴板。请勿发送敏感内容。使用 [DeepSeek 官方接口](https://api-docs.deepseek.com/quick_start/pricing/)，模型 deepseek-flash，关闭思考，单次最多 48 个输出 tokens，客户端超时 12 秒，不重试。按本机自然日共用 20 次上限，失败也占用次数。供应商可能对超时请求计费，次数限制不保证具体金额。
 
-密钥保存在 macOS 钥匙串，服务名为 `app.cadence.pinyin.deepseek`。命令行入口支持 DEEPSEEK_API_KEY 或临时输入。计数文件位于 `~/Library/Application Support/Cadence/usage.json`，仅含日期和次数。快捷查询的回复暂存于用户 Rime 目录的隐藏文件，正常读取后清理，未读取的回复由助手约 20 秒后清理。助手按需启动，关闭窗口后退出。
+密钥保存在 macOS 钥匙串，服务名为 `app.cadence.pinyin.deepseek`。命令行入口支持 DEEPSEEK_API_KEY 或临时输入。计数文件位于 `~/Library/Application Support/Cadence/usage.json`，仅含日期和次数。用量记录损坏时，云端查询会暂停，不会自动清零或发送计费请求；请检查文件或恢复有效备份。快捷查询的回复暂存于用户 Rime 目录的隐藏文件，正常读取后清理，未读取的回复由助手约 20 秒后清理。助手按需启动，关闭窗口后退出。
 
 ## 开发与验证
 

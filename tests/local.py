@@ -42,3 +42,30 @@ with TemporaryDirectory() as d, patch('http.client.HTTPSConnection') as conn, pa
     except ValueError as exc:
         assert '20' in str(exc)
     conn.return_value.request.assert_called_once()
+
+# A damaged counter must fail closed, not reset the daily request allowance.
+with TemporaryDirectory() as d, patch('http.client.HTTPSConnection') as conn:
+    counter = Path(d) / 'usage.json'
+    with patch.object(a, 'USAGE', counter):
+        today = a.date.today().isoformat()
+        invalid_records = [
+            b'{', b'\xff', b'[]', b'{}',
+            a.json.dumps({'day': today, 'count': -1}).encode(),
+            a.json.dumps({'day': today, 'count': '1'}).encode(),
+            a.json.dumps({'day': today, 'count': True}).encode(),
+            a.json.dumps({'day': 'wrong', 'count': 0}).encode(),
+            a.json.dumps({'day': '9999-12-31', 'count': 0}).encode(),
+        ]
+        for bad in invalid_records:
+            counter.write_bytes(bad)
+            try:
+                a.cloud('ceshi', 'fake')
+                raise AssertionError('damaged counter accepted')
+            except ValueError as exc:
+                assert '用量记录' in str(exc) and '未发送请求' in str(exc)
+            assert counter.read_bytes() == bad
+        conn.assert_not_called()
+        # A well-formed previous-day record is safe to roll over.
+        counter.write_text(a.json.dumps({'day': '2000-01-01', 'count': 20}))
+        a.reserve(counter)
+        assert a.json.loads(counter.read_text()) == {'day': today, 'count': 1}
